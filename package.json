@@ -15,7 +15,7 @@
     "docs:preview": "vitepress preview"
   },
   "dependencies": {
-    "glob": "^15.0.3",
+    "glob": "^15.0.8",
     "gray-matter": "^4.0.3"
   }
 }
