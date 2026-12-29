@@ -3,7 +3,8 @@
     "@types/node": "26.*",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "vitepress": "^2.0.0-alpha.20"
+    "vitepress": "^2.0.0-alpha.20",
+    "vitepress-plugin-llms": "^1.16.0"
   },
   "scripts": {
     "test": "node --import tsx --test \"tests/*.test.ts\"",

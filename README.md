@@ -88,6 +88,16 @@ npm run generate-single-page
 
 Единые страницы не коммитятся в репозиторий и генерируются по требованию.
 
+## Документация для LLM
+
+При сборке плагин [vitepress-plugin-llms](https://github.com/okineadev/vitepress-plugin-llms) создаёт в `.vitepress/dist`:
+
+- `llms.txt` - оглавление документации по стандарту [llmstxt.org](https://llmstxt.org/);
+- `llms-full.txt` - вся документация одним файлом;
+- markdown-версию каждой страницы: к адресу страницы добавляется `.md`, например `/getting-started/about-autumn.md`.
+
+Единые страницы документации в эти файлы не попадают, так как дублируют обычные. Состав и порядок разделов `llms.txt` задаёт `llms.ts`.
+
 ## Деплой
 
 См. https://github.com/autumn-library/autumn-library.github.io/blob/master/.github/workflows/deploy.yml
