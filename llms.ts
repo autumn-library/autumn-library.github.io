@@ -13,6 +13,10 @@ import { copyOrDownloadAsMarkdownButtons } from 'vitepress-plugin-llms'
 const API_ROUTE = '/api/';
 const SINGLE_PAGE_ROUTE = '/single-page/';
 
+/** Модуль vitepress-plugin-llms и выражение в нём, вычисляющее имя скачиваемого файла. */
+const BUTTONS_MODULE = 'vitepress-plugin-llms/dist/vitepress-components/composables/copy-or-download-as-markdown-buttons.js';
+const ENCODED_FILENAME = 'markdownPageURL.split("/").pop() ?? "page.md"';
+
 /**
  * Собирает из сайдбаров всех маршрутов единое оглавление: сначала autumn,
  * затем остальные продукты, затем API.
@@ -57,6 +61,31 @@ export function markdownButtons(md: MarkdownRenderer): void {
         const render = isSinglePage ? renderWithoutButtons : renderWithButtons;
 
         return render.call(this, tokens, options, env);
+    };
+}
+
+/**
+ * Vite-плагин: сохраняет кириллицу в именах файлов, которые скачивает кнопка.
+ *
+ * vitepress-plugin-llms берёт имя файла из закодированного адреса страницы
+ * (`%D0%9A...md`) и не даёт его настроить, поэтому правится код самого плагина.
+ */
+export function readableDownloadNames() {
+    return {
+        name: 'readable-download-names',
+        transform(code: string, id: string): string | undefined {
+            const file = id.replaceAll('\\', '/').split('?')[0];
+            if (!file.endsWith(BUTTONS_MODULE)) return;
+
+            if (!code.includes(ENCODED_FILENAME)) {
+                throw new Error(
+                    'Код vitepress-plugin-llms изменился: проверьте имена скачиваемых файлов с кириллицей ' +
+                    'и обновите или удалите readableDownloadNames в llms.ts'
+                );
+            }
+
+            return code.replace(ENCODED_FILENAME, `decodeURIComponent(${ENCODED_FILENAME})`);
+        }
     };
 }
 

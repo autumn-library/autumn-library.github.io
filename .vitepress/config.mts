@@ -7,7 +7,7 @@ import { createSinglePageToggleDocumentation, generateAllToggleSinglePages } fro
 import { flattenRepositories, getRepositoryGroups, groupNavItems, readRepositories, type GroupedRepoData } from '../repositories.ts';
 import { rewritePath, stripSortPrefixes } from '../paths.ts';
 import llmstxt from 'vitepress-plugin-llms';
-import { buildLlmsSidebar, markdownButtons } from '../llms.ts';
+import { buildLlmsSidebar, markdownButtons, readableDownloadNames } from '../llms.ts';
 
 const contentRoot = 'docs/';
 
@@ -25,7 +25,8 @@ export default defineConfig({
           sidebar as DefaultTheme.SidebarMulti,
           flattenRepositories(readRepositories()).map(({ repository }) => repository)
         ),
-      })
+      }),
+      readableDownloadNames()
     ],
     resolve: {
       preserveSymlinks: true

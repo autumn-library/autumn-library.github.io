@@ -1,9 +1,12 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
 import { createMarkdownRenderer } from 'vitepress'
 
-import { buildLlmsSidebar, markdownButtons } from '../llms.ts'
+import { buildLlmsSidebar, markdownButtons, readableDownloadNames } from '../llms.ts'
 
 function section(text: string, link: string = '') {
     return { text, link, collapsed: false, items: [{ text: 'Страница', link: `/${text}/page.md` }] }
@@ -29,6 +32,44 @@ describe('markdownButtons', () => {
 
         assert.match(html, /<h1/)
         assert.doesNotMatch(html, /CopyOrDownloadAsMarkdownButtons/)
+    })
+
+})
+
+describe('readableDownloadNames', () => {
+
+    const id = fileURLToPath(import.meta.resolve('vitepress-plugin-llms/vitepress-components'))
+    const { transform } = readableDownloadNames()
+
+    /** Имя файла, которое вычислит модуль плагина после преобразования. */
+    function getFilename(url: string): string {
+        const source = readFileSync(id, 'utf-8')
+        const code = transform(source, id) ?? source
+        const declaration = code.match(/^const resolveMarkdownFilename = .+;$/m)?.[0]
+
+        return new Function('url', `${declaration} return resolveMarkdownFilename(url)`)(url)
+    }
+
+    it('сохраняет кириллицу в имени скачиваемого файла', () => {
+        assert.equal(getFilename(new URL('https://example.com/api/Классы/МетодЗапроса.md').href), 'МетодЗапроса.md')
+    })
+
+    it('не меняет латинские имена', () => {
+        assert.equal(getFilename('https://example.com/winow.md'), 'winow.md')
+    })
+
+    it('не трогает другие модули', () => {
+        assert.equal(transform('const a = 1', '/project/src/a.js'), undefined)
+    })
+
+    it('сообщает об ошибке, если код плагина изменился', () => {
+        assert.throws(() => transform('const a = 1', id), /vitepress-plugin-llms/)
+    })
+
+    it('узнаёт модуль по пути Windows и с параметрами запроса', () => {
+        const source = readFileSync(id, 'utf-8')
+
+        assert.ok(transform(source, `${id.replaceAll('/', '\\')}?v=123`))
     })
 
 })
