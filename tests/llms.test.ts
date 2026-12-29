@@ -1,7 +1,9 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { buildLlmsSidebar } from '../llms.ts'
+import { createMarkdownRenderer } from 'vitepress'
+
+import { buildLlmsSidebar, markdownButtons } from '../llms.ts'
 
 function section(text: string, link: string = '') {
     return { text, link, collapsed: false, items: [{ text: 'Страница', link: `/${text}/page.md` }] }
@@ -10,6 +12,26 @@ function section(text: string, link: string = '') {
 function titles(sidebar: { text?: string }[]) {
     return sidebar.map(item => item.text)
 }
+
+describe('markdownButtons', () => {
+
+    async function render(relativePath: string) {
+        const md = await createMarkdownRenderer('docs', { config: markdownButtons })
+        return md.renderAsync('# Заголовок\n\nТекст\n', { relativePath })
+    }
+
+    it('добавляет кнопки сразу под заголовок страницы', async () => {
+        assert.match(await render('extends/usage.md'), /<\/h1>\s*<CopyOrDownloadAsMarkdownButtons \/>\s*<p>Текст/)
+    })
+
+    it('не добавляет кнопки на одностраничную документацию: у неё нет markdown-версии', async () => {
+        const html = await render('single-page/api/extends.md')
+
+        assert.match(html, /<h1/)
+        assert.doesNotMatch(html, /CopyOrDownloadAsMarkdownButtons/)
+    })
+
+})
 
 describe('buildLlmsSidebar', () => {
 

@@ -1,5 +1,5 @@
 /**
- * Подготовка сайдбара для llms.txt.
+ * Документация для LLM: оглавление llms.txt и кнопки markdown-версии страницы.
  *
  * vitepress-plugin-llms строит оглавление, склеивая сайдбары всех маршрутов
  * подряд. Для людей разделы различаются адресом страницы, а в общем файле
@@ -7,7 +7,8 @@
  * а индексные страницы разделов потерялись бы.
  */
 
-import type { DefaultTheme } from 'vitepress'
+import type { DefaultTheme, MarkdownRenderer } from 'vitepress'
+import { copyOrDownloadAsMarkdownButtons } from 'vitepress-plugin-llms'
 
 const API_ROUTE = '/api/';
 const SINGLE_PAGE_ROUTE = '/single-page/';
@@ -42,6 +43,21 @@ export function buildLlmsSidebar(sidebar: DefaultTheme.SidebarMulti, repositorie
     }
 
     return [...sections.values()];
+}
+
+/** Добавляет под заголовок страницы кнопки для работы с её markdown-версией. */
+export function markdownButtons(md: MarkdownRenderer): void {
+    const renderWithoutButtons = md.renderer.render;
+    md.use(copyOrDownloadAsMarkdownButtons);
+    const renderWithButtons = md.renderer.render;
+
+    md.renderer.render = function (tokens, options, env) {
+        // У одностраничной документации нет markdown-версии, кнопкам нечего открывать
+        const isSinglePage = `/${env?.relativePath}`.startsWith(SINGLE_PAGE_ROUTE);
+        const render = isSinglePage ? renderWithoutButtons : renderWithButtons;
+
+        return render.call(this, tokens, options, env);
+    };
 }
 
 function getRouteOrder(route: string, repositories: string[]): number {

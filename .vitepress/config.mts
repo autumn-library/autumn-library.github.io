@@ -7,7 +7,7 @@ import { createSinglePageToggleDocumentation, generateAllToggleSinglePages } fro
 import { flattenRepositories, getRepositoryGroups, groupNavItems, readRepositories, type GroupedRepoData } from '../repositories.ts';
 import { rewritePath, stripSortPrefixes } from '../paths.ts';
 import llmstxt from 'vitepress-plugin-llms';
-import { buildLlmsSidebar } from '../llms.ts';
+import { buildLlmsSidebar, markdownButtons } from '../llms.ts';
 
 const contentRoot = 'docs/';
 
@@ -30,6 +30,10 @@ export default defineConfig({
     resolve: {
       preserveSymlinks: true
     }
+  },
+
+  markdown: {
+    config: markdownButtons
   },
 
   buildStart(siteConfig) {
@@ -232,6 +236,14 @@ export default defineConfig({
 
         return ''
       }
+    },
+
+    // Подписи кнопок vitepress-plugin-llms
+    llms: {
+      copyText: 'Скопировать страницу',
+      copiedText: 'Скопировано',
+      viewMarkdownText: 'Открыть как Markdown',
+      openInAIText: 'Открыть в {provider}'
     },
 
     docFooter: {
