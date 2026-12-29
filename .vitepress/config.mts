@@ -6,6 +6,8 @@ import path from 'path';
 import { createSinglePageToggleDocumentation, generateAllToggleSinglePages } from '../generate-single-page.ts';
 import { flattenRepositories, getRepositoryGroups, groupNavItems, readRepositories, type GroupedRepoData } from '../repositories.ts';
 import { rewritePath, stripSortPrefixes } from '../paths.ts';
+import llmstxt from 'vitepress-plugin-llms';
+import { buildLlmsSidebar, markdownButtons } from '../llms.ts';
 
 const contentRoot = 'docs/';
 
@@ -13,9 +15,25 @@ const contentRoot = 'docs/';
 export default defineConfig({
 
   vite: {
+    plugins: [
+      // Генерирует llms.txt, llms-full.txt и markdown-версии страниц
+      llmstxt({
+        baseUrl: 'https://autumn-library.github.io',
+        // Одностраничная документация дублирует содержимое обычных страниц
+        ignoreFiles: ['single-page/**'],
+        sidebar: (sidebar) => buildLlmsSidebar(
+          sidebar as DefaultTheme.SidebarMulti,
+          flattenRepositories(readRepositories()).map(({ repository }) => repository)
+        ),
+      })
+    ],
     resolve: {
       preserveSymlinks: true
     }
+  },
+
+  markdown: {
+    config: markdownButtons
   },
 
   buildStart(siteConfig) {
@@ -218,6 +236,14 @@ export default defineConfig({
 
         return ''
       }
+    },
+
+    // Подписи кнопок vitepress-plugin-llms
+    llms: {
+      copyText: 'Скопировать страницу',
+      copiedText: 'Скопировано',
+      viewMarkdownText: 'Открыть как Markdown',
+      openInAIText: 'Открыть в {provider}'
     },
 
     docFooter: {
